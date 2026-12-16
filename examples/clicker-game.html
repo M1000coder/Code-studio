@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Clicker</title>
+<style>
+  body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;background:#0b1020;color:#fff;text-align:center}
+  button{font-size:22px;padding:18px 34px;border-radius:999px;border:0;background:#7c5cff;color:#fff;cursor:pointer}
+  #score{font-size:64px;font-weight:800}
+</style></head>
+<body><main>
+  <div id="score">0</div>
+  <button id="btn">Click!</button>
+  <p id="msg">Reach 20 clicks.</p>
+</main>
+<script>
+  let score = 0;
+  btn.onclick = () => {
+    score++;
+    document.getElementById("score").textContent = score;
+    console.log("score", score);
+    if (score >= 20) msg.textContent = "You win!";
+  };
+</script></body>
+</html>

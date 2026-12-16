@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Code Studio — free local-first web IDE in 27 languages. Red error lines with answers underneath, sandboxed preview, snippets, find & replace, history, themes, optional free AI.">
+<title>Code Studio — write, fix, preview, generate</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#editor">Skip to code editor</a>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">&lt;/&gt;</span>
+    <div><strong>Code Studio</strong><small>Write in any language · errors explained under the line · free AI optional</small></div>
+  </div>
+  <div class="top-actions" role="group" aria-label="File actions">
+    <button id="btnPalette" class="ghost" title="Command palette (Ctrl/⌘+K)">⌘ Commands</button>
+    <button id="btnExample" class="ghost" title="Load a starter example in the current language">Example</button>
+    <button id="btnOpen" class="ghost" title="Open a file from your device">Open file</button>
+    <button id="btnDownload" class="ghost" title="Download this file (Ctrl/⌘+S)">Download</button>
+    <button id="btnShare" class="ghost" title="Copy the code">Copy code</button>
+    <button id="btnShareLink" class="ghost" title="Copy a link that reopens this exact code">🔗 Share link</button>
+    <button id="btnHelp" class="ghost" title="Keyboard shortcuts and help (?)">? Help</button>
+    <input type="file" id="fileInput" hidden aria-label="Choose a file to open">
+  </div>
+</header>
+
+<div id="welcome" class="welcome hidden" role="region" aria-label="Getting started">
+  <div>
+    <strong>👋 New here? Three steps:</strong>
+    <span class="step"><b>1</b> Write code — or pick <em>Example</em>, a <em>Snippet</em>, or ask the AI.</span>
+    <span class="step"><b>2</b> Press <b>▶ Run / Preview</b> to see the result.</span>
+    <span class="step"><b>3</b> A red line? Read the answer under it, fix, run again.</span>
+  </div>
+  <button id="btnWelcomeClose" class="ghost small" aria-label="Hide getting started tips">Got it ✕</button>
+</div>
+
+<div class="toolbar" role="toolbar" aria-label="Editor tools">
+  <label>Language
+    <select id="langSelect" aria-label="Language"></select>
+  </label>
+  <button id="btnRun" class="primary big" title="Run / preview (Ctrl/⌘+Enter)">▶ Run / Preview</button>
+  <button id="btnUndo" class="tool icon" title="Undo (Ctrl/⌘+Z)" aria-label="Undo">↩</button>
+  <button id="btnRedo" class="tool icon" title="Redo (Ctrl/⌘+Shift+Z)" aria-label="Redo">↪</button>
+  <button id="btnFind" class="tool" title="Find &amp; replace (Ctrl/⌘+F)">🔎 Find</button>
+  <button id="btnSnippets" class="tool" title="Insert a ready-made building block">🧩 Snippets</button>
+  <button id="btnFormat" class="tool" title="Re-indent the code">Format</button>
+  <button id="btnCompress" class="tool" title="Minify the code (string-safe)">Compress</button>
+  <button id="btnFix" class="tool" title="Apply safe local fixes">Fix errors</button>
+  <span class="toolbar-sep" aria-hidden="true"></span>
+  <label>Convert to
+    <select id="convertSelect" aria-label="Convert to language"></select>
+  </label>
+  <button id="btnConvert" class="tool" title="Convert this code to another language (free AI, reviewed before applying)">⇄ Convert</button>
+  <span class="spacer"></span>
+  <label class="check"><input type="checkbox" id="chkBeginner" checked> Beginner tips</label>
+  <label class="check"><input type="checkbox" id="chkInline" checked> Answers under error lines</label>
+  <label class="check"><input type="checkbox" id="chkPreview" checked> Side pane</label>
+  <label>Theme
+    <select id="themeSelect" aria-label="Color theme"></select>
+  </label>
+  <span class="fontctl" role="group" aria-label="Code font size">
+    <button id="btnFontDown" class="tool icon" title="Smaller code text" aria-label="Smaller code text">A−</button>
+    <button id="btnFontUp" class="tool icon" title="Bigger code text" aria-label="Bigger code text">A+</button>
+  </span>
+  <button id="btnZen" class="tool" title="Focus mode: editor only, bigger">🧘 Focus</button>
+  <button id="btnFullscreen" class="tool" title="Preview in fullscreen">⛶ Fullscreen preview</button>
+</div>
+
+<div id="findBar" class="findbar hidden" role="search" aria-label="Find and replace">
+  <label class="sr-only" for="findInput">Find</label>
+  <input id="findInput" type="search" placeholder="Find in code…" autocomplete="off">
+  <span id="findCount" class="find-count" aria-live="polite"></span>
+  <button id="btnFindPrev" class="tool small" title="Previous match (Shift+Enter)">↑ Prev</button>
+  <button id="btnFindNext" class="tool small" title="Next match (Enter)">↓ Next</button>
+  <label class="sr-only" for="replaceInput">Replace with</label>
+  <input id="replaceInput" type="text" placeholder="Replace with…" autocomplete="off">
+  <button id="btnReplaceOne" class="tool small">Replace</button>
+  <button id="btnReplaceAll" class="tool small">Replace all</button>
+  <label class="check"><input type="checkbox" id="chkCase"> Match case</label>
+  <label class="check"><input type="checkbox" id="chkWord"> Whole word</label>
+  <button id="btnFindClose" class="ghost small" aria-label="Close find bar">✕</button>
+</div>
+
+<main id="layout">
+  <section class="pane editor-pane" id="editorPane" aria-label="Code editor">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Open files"></div>
+    <div class="editor-wrap">
+      <div class="gutter" id="gutter" aria-hidden="true"></div>
+      <div class="code-scroll" id="codeScroll">
+        <pre class="highlight" id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre>
+        <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
+          aria-label="Code editor. Press question mark outside the editor, or the Help button, for shortcuts."
+          placeholder="Write code here, insert a Snippet, or describe what you want to the AI assistant…"></textarea>
+      </div>
+    </div>
+    <div class="inline-answers" id="inlineAnswers" aria-live="polite"></div>
+    <div class="statusbar">
+      <span id="statLang"></span><span id="statPos">Ln 1, Col 1</span>
+      <span id="statSize"></span><span id="statDiag"></span>
+      <span class="spacer"></span><span id="statSaved">Autosaved locally</span>
+    </div>
+  </section>
+
+  <section class="pane side-pane" id="sidePane" aria-label="Preview, AI and tools">
+    <div class="side-head" role="tablist" aria-label="Side pane tabs">
+      <button class="side-tab active" data-side="preview" role="tab" aria-selected="true">Preview</button>
+      <button class="side-tab" data-side="ai" role="tab" aria-selected="false">AI assistant</button>
+      <button class="side-tab" data-side="snippets" role="tab" aria-selected="false">🧩 Snippets</button>
+      <button class="side-tab" data-side="outline" role="tab" aria-selected="false">Outline</button>
+      <button class="side-tab" data-side="history" role="tab" aria-selected="false">History</button>
+      <button class="side-tab" data-side="problems" role="tab" aria-selected="false">Problems <span id="probCount" class="badge">0</span></button>
+      <button class="side-tab" data-side="console" role="tab" aria-selected="false">Console</button>
+    </div>
+
+    <div class="side-body" id="side-preview" role="tabpanel">
+      <div class="preview-bar">
+        <span id="previewKind">HTML / CSS / JS render here, sandboxed.</span>
+        <span class="preview-actions">
+          <button id="btnRefresh" class="ghost small" title="Run again">↻ Refresh</button>
+          <button id="btnPreviewFull" class="ghost small" title="Fullscreen preview">⛶ Fullscreen</button>
+        </span>
+      </div>
+      <div id="previewWrap"><iframe id="preview" title="Preview" sandbox="allow-scripts allow-modals"></iframe></div>
+      <p class="hint beginner-only">💡 Tip: change something in the code, then press <b>▶ Run / Preview</b> again. Small changes, run often — that is how programmers learn.</p>
+    </div>
+
+    <div class="side-body hidden" id="side-ai" role="tabpanel">
+      <p class="hint">Free AI is optional. Paste your own free
+        <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter key</a>
+        (models ending in <code>:free</code> only — this app refuses paid model IDs).
+        The key stays in this tab's memory, never in files or storage. No key? Offline starters still work.</p>
+      <label class="field">API key (session only)
+        <input type="password" id="aiKey" placeholder="sk-or-…" autocomplete="off">
+      </label>
+      <label class="field">Free model
+        <select id="aiModel"></select>
+      </label>
+      <label class="field">What should the AI do?
+        <textarea id="aiRequest" rows="3" placeholder="e.g. a snake game with score and game over screen"></textarea>
+      </label>
+      <div class="ai-actions">
+        <button id="btnGenerate" class="primary">✨ Generate (3 proposals)</button>
+        <button id="btnExplain" class="tool">Explain</button>
+        <button id="btnAiFix" class="tool">AI fix</button>
+        <button id="btnTests" class="tool">Write tests</button>
+        <button id="btnRefactor" class="tool">Refactor</button>
+      </div>
+      <div id="aiStatus" class="hint" aria-live="polite"></div>
+      <div id="proposals"></div>
+    </div>
+
+    <div class="side-body hidden" id="side-snippets" role="tabpanel">
+      <p class="hint">Ready-made building blocks for <b id="snippetLang">this language</b>. Click one to insert it at your cursor — then adapt it.</p>
+      <label class="field">Search snippets
+        <input type="search" id="snippetSearch" placeholder="e.g. loop, button, fetch…" autocomplete="off">
+      </label>
+      <div id="snippetList"></div>
+    </div>
+
+    <div class="side-body hidden" id="side-outline" role="tabpanel">
+      <p class="hint">Functions, classes and headings in this file. Click to jump there.</p>
+      <div id="outlineList"></div>
+    </div>
+
+    <div class="side-body hidden" id="side-history" role="tabpanel">
+      <p class="hint">Snapshots of your work, saved in this browser only (latest 20). Restore any of them — restoring first saves your current code as a new snapshot, so nothing is lost.</p>
+      <div class="ai-actions">
+        <button id="btnSnapshot" class="tool">📸 Save snapshot now</button>
+        <button id="btnExportProject" class="tool" title="Download all open files as one JSON project">Export project</button>
+        <button id="btnImportProject" class="tool" title="Import a project JSON exported earlier">Import project</button>
+        <input type="file" id="projectInput" accept=".json,application/json" hidden aria-label="Choose a project JSON file">
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <div class="side-body hidden" id="side-problems" role="tabpanel">
+      <div id="problemsList"></div>
+    </div>
+
+    <div class="side-body hidden" id="side-console" role="tabpanel">
+      <div class="preview-bar"><span>Output from Run / Preview (JavaScript console, JSON, Markdown text)</span>
+      <button id="btnClearConsole" class="ghost small">Clear</button></div>
+      <pre id="consoleOut" aria-live="polite"></pre>
+    </div>
+  </section>
+</main>
+
+<nav id="mobileNav" aria-label="Switch pane">
+  <button data-mobile="code" class="active">💻 Code</button>
+  <button data-mobile="preview">▶ Preview</button>
+  <button data-mobile="ai">✨ AI</button>
+  <button data-mobile="snippets">🧩 Snippets</button>
+  <button data-mobile="problems">⚠ Problems</button>
+</nav>
+
+<div id="palette" class="modal hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="modal-card palette-card">
+    <label class="sr-only" for="paletteInput">Type a command</label>
+    <input id="paletteInput" type="search" placeholder="Type a command… (run, find, snippet, theme, convert…)" autocomplete="off">
+    <div id="paletteList" role="listbox" aria-label="Commands"></div>
+    <p class="hint">↑↓ to move · Enter to run · Esc to close</p>
+  </div>
+</div>
+
+<div id="help" class="modal hidden" role="dialog" aria-modal="true" aria-label="Help and keyboard shortcuts">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Help &amp; shortcuts</h2>
+      <button id="btnHelpClose" class="ghost small" aria-label="Close help">✕ Close</button></div>
+    <div class="help-grid">
+      <div><h3>Start</h3><ul>
+        <li><b>Example</b> loads a starter; <b>🧩 Snippets</b> inserts building blocks.</li>
+        <li><b>▶ Run / Preview</b> shows HTML/CSS/JS live, sandboxed, or fullscreen.</li>
+        <li>Red line = error; the answer underneath says how to fix it.</li>
+        <li>Work autosaves in your browser; <b>History</b> keeps snapshots.</li>
+        <li><b>🔗 Share link</b> copies a link reopening this exact code.</li>
+      </ul></div>
+      <div><h3>Keyboard</h3><ul class="keys">
+        <li><kbd>Ctrl/⌘+Enter</kbd> Run / Preview</li>
+        <li><kbd>Ctrl/⌘+K</kbd> Command palette</li>
+        <li><kbd>Ctrl/⌘+F</kbd> Find · <kbd>Ctrl/⌘+H</kbd> Replace</li>
+        <li><kbd>Ctrl/⌘+S</kbd> Download file</li>
+        <li><kbd>Ctrl/⌘+Z</kbd> Undo · <kbd>Ctrl/⌘+Shift+Z</kbd> Redo</li>
+        <li><kbd>Ctrl/⌘+/</kbd> Comment / uncomment line(s)</li>
+        <li><kbd>Ctrl/⌘+D</kbd> Duplicate line</li>
+        <li><kbd>Alt+↑ / Alt+↓</kbd> Move line up / down</li>
+        <li><kbd>Tab</kbd> Indent · brackets &amp; quotes auto-close</li>
+        <li><kbd>Esc</kbd> Close find bar / dialogs</li>
+      </ul></div>
+      <div><h3>Make it yours</h3><ul>
+        <li><b>Theme</b>: Midnight, Ocean, Forest, Sunset, Daylight, High contrast.</li>
+        <li><b>A− / A+</b> change code text size; <b>🧘 Focus</b> hides everything but code.</li>
+        <li>On a phone, use the bottom bar: Code / Preview / AI / Snippets / Problems.</li>
+        <li>Free AI is optional and only runs when you press an AI button.</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<footer>
+  Local-first · your code never leaves this device unless you press an AI button ·
+  HTML/CSS/JS preview runs in a sandbox · other languages are checked, converted and explained, not executed here.
+  <span id="footNote"></span>
+</footer>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
