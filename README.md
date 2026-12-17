@@ -2,6 +2,14 @@
 
 **One idea. Any language. Errors explained under the line — a free, local-first web IDE with a sandboxed preview and optional free AI generation. MIT.**
 
+![Code Studio: red error line, fix explained underneath, live preview beside the code](assets/hero.svg)
+
+**Problem:** beginner code breaks and the error message explains nothing.
+**Result:** the faulty line turns red, the fix is written underneath, and the
+preview runs beside the code — 27 languages, offline, no account.
+**Try it:** `python3 run.py` then open `http://127.0.0.1:8765` — or enable
+GitHub Pages on this repo and use the IDE directly from the repository.
+
 This is a real IDE application you open and use in your browser — an editor,
 diagnostics, a live preview and tools — not a prompt pack. The optional
 `skill/` and `prompts/` files are small extras for people who also want an AI

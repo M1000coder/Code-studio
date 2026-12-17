@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Segoe UI,Arial,sans-serif">
+<rect width="1600" height="900" fill="#0d1126"/>
+<text x="72" y="130" font-size="84" font-weight="700" fill="#ffffff">Code Studio</text>
+<text x="72" y="185" font-size="36" fill="#bec8eb">Errors explained under the line. Preview beside the code.</text>
+<rect x="72" y="240" width="1456" height="560" rx="22" fill="#111422" stroke="#465082" stroke-width="2"/>
+<rect x="72" y="240" width="1456" height="52" rx="22" fill="#1a1e32"/>
+<circle cx="105" cy="266" r="9" fill="#ff5f56"/><circle cx="139" cy="266" r="9" fill="#ffbd2e"/><circle cx="173" cy="266" r="9" fill="#27c93f"/>
+<text x="215" y="275" font-size="21" fill="#aab4d7" font-family="Consolas,monospace">main.py - 27 languages - free AI optional</text>
+<g font-family="Consolas,monospace" font-size="30">
+<text x="110" y="355" fill="#96c8ff">1  def greet(name):</text>
+<text x="110" y="410" fill="#dce4f5">2      message = f"Hello {name}"</text>
+<rect x="92" y="432" width="800" height="52" rx="8" fill="#5a1620"/>
+<text x="110" y="468" fill="#ff7878">3      if name == "world"</text>
+<text x="110" y="525" fill="#dce4f5">4          print(message)</text>
+<text x="110" y="580" fill="#dce4f5">5      return message</text>
+<text x="110" y="690" fill="#aaebbe">7  greet("world")</text></g>
+<rect x="92" y="715" width="800" height="70" rx="14" fill="#2e1a1e" stroke="#ff5a5a" stroke-width="2"/>
+<text x="112" y="745" font-size="25" font-weight="700" fill="#ffbebe">Line 3: missing colon. Fix: if name == "world":</text>
+<rect x="950" y="320" width="540" height="450" rx="16" fill="#f5f7ff"/>
+<text x="980" y="360" font-size="18" font-weight="700" fill="#6e789f">PREVIEW</text>
+<text x="1220" y="500" font-size="54" font-weight="700" fill="#191e3c" text-anchor="middle">Hello world</text>
+<rect x="1070" y="545" width="300" height="60" rx="30" fill="#34c77b"/>
+<text x="1220" y="585" font-size="27" font-weight="700" fill="#ffffff" text-anchor="middle">Run</text>
+<text x="1220" y="680" font-size="21" fill="#6e789f" text-anchor="middle">sandboxed - fullscreen</text>
+<g font-size="20" font-weight="700" fill="#141830">
+<rect x="72" y="828" width="95" height="42" rx="21" fill="#8cf0be"/><text x="119" y="856" text-anchor="middle">FREE</text>
+<rect x="182" y="828" width="80" height="42" rx="21" fill="#8cf0be"/><text x="222" y="856" text-anchor="middle">MIT</text>
+<rect x="277" y="828" width="165" height="42" rx="21" fill="#8cf0be"/><text x="359" y="856" text-anchor="middle">NO ACCOUNT</text>
+<rect x="457" y="828" width="265" height="42" rx="21" fill="#8cf0be"/><text x="589" y="856" text-anchor="middle">COMPRESS + CONVERT</text></g>
+</svg>
